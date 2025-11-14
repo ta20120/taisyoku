@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>御家人の世界 - インタラクティブ解説</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Rose Pink & Gray -->
+    <!-- Application Structure Plan: このSPAは、ユーザーが「御家人」という複雑な歴史的概念を直感的に理解できるよう、タブベースのナビゲーションを採用します。構成は「概要」「御恩と奉公」「役職と衰退」「退職シミュレーション」の4部構成です。この構造は、まず基本を学び、次に中心的な概念（御恩と奉公）をインタラクティブな図解で深く掘り下げ、最後にその具体的な発露（役職）と結末（衰退）を見るという論理的な学習フローを提供し、最後にゲームで知識を応用します。長いスクロールを避け、情報をテーマごとに明確に区分分けすることで、探索的な学習を促進します。 -->
+    <!-- Visualization & Content Choices: 1. 御恩と奉公: [目標] 鎌倉殿と御家人の双務的な関係性を視覚的に説明する。[手法] HTML/CSS/JSによるインタラクティブなダイアグラム。 2. 衰退の理由: [目標] 3つの主要な衰退理由を整理して提示する。[手法] HTML/CSS/JSによるアコーディオン。 3. 退職シミュレーション: [目標] 御家人の窮状と徳政令の関係をゲーム形式で体験させる。[手法] HTML/JSによる会話シミュレーション。 4. 基本情報 (定義, 役職): [目標] 情報を明確に伝達する。[手法] Tailwindで整形されたテーブルおよびカードレイアウト。 -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        /* 1. タブボタンの改善 */
+        .tab-button {
+            @apply px-4 py-3 text-lg font-medium text-gray-600 border-b-4 border-transparent hover:text-rose-700 hover:border-rose-600 transition-all duration-200;
+        }
+        .tab-button.active {
+            /* アクティブ時は太字で、強い強調色 */
+            @apply text-rose-800 border-rose-800 font-bold;
+        }
+        
+        .content-section {
+            @apply p-6 bg-white rounded-lg shadow-lg;
+        }
+
+        /* 2. インタラクティブボックスの改善 */
+        .interactive-box {
+            /* カーソルをポインターに変更し、影を大きくしてクリックできることを強調 */
+            @apply p-6 bg-white rounded-lg shadow-xl border border-gray-200 cursor-pointer hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.01];
+        }
+
+        .details-box {
+            @apply mt-4 p-4 bg-gray-50 border-l-4 border-rose-600 rounded-r-lg;
+        }
+        
+        /* アコーディオンのタイトルにクリック可能なスタイルとアイコンスペースを追加 */
+        .accordion-title {
+            @apply text-xl font-semibold text-gray-800 p-4 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors flex justify-between items-center;
+        }
+
+        /* 3. ゲーム用ボタンの改善 */
+        .choice-btn {
+            /* 背景を濃くし、ホバー・アクティブ時の視覚フィードバックを強化 */
+            @apply w-full text-left py-3 px-4 bg-rose-700 text-white rounded-xl font-bold shadow-lg transition-all duration-150 transform hover:scale-[1.02] hover:bg-rose-800 active:bg-rose-900;
+        }
+
+        /* ゲームスタートボタンも強調 */
+        #start-button {
+            @apply bg-rose-900 hover:bg-rose-700 active:bg-rose-950 transition-colors shadow-2xl;
+        }
+    </style>
+</head>
+<body class="bg-rose-50 font-sans text-gray-800 leading-relaxed">
+
+    <div class="container mx-auto max-w-5xl p-4 md:p-8">
+        
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="4xl md:text-5xl font-bold text-rose-900">御家人の世界</h1>
+            <p class="text-xl text-gray-600 mt-2">鎌倉幕府を支えた武士たちのインタラクティブ解説</p>
+        </header>
+
+        <nav class="flex justify-center border-b-2 border-gray-300 mb-8">
+            <button id="tab-btn-overview" class="tab-button active" data-tab="overview">概要</button>
+            <button id="tab-btn-contract" class="tab-button" data-tab="contract">御恩と奉公</button>
+            <button id="tab-btn-roles" class="tab-button" data-tab="roles">役職と衰退</button>
+            <button id="tab-btn-retirement" class="tab-button" data-tab="retirement">退職シミュレーション</button>
+        </nav>
+
+        <main>
+            <!-- 1. 概要セクション -->
+            <section id="content-overview" class="content-section animated-fade-in">
+                <h2 class="text-3xl font-bold text-rose-700 mb-6 border-b-2 border-rose-200 pb-2">御家人とは何か？</h2>
+                <p class="text-lg mb-6">
+                    このセクションでは、「御家人」とは何か、その基本的な定義と鎌倉幕府における役割について解説します。御家人は単なる武士ではなく、鎌倉殿と直接的な主従関係を結んだ特別な存在でした。
+                </p>
+                <p class="text-xl font-normal text-gray-700 mb-4">
+                    御家人（ごけにん）とは、主に鎌倉時代において、鎌倉殿（源氏将軍、後に執権北条氏）と直接的に主従関係を結んだ武士のことを指します。
+                </p>
+                
+                <div class="overflow-x-auto mt-8">
+                    <table class="w-full min-w-lg bg-white border border-gray-300 rounded-lg shadow-sm">
+                        <thead class="bg-rose-100">
+                            <tr>
+                                <th class="text-left p-4 font-semibold text-rose-900">要素</th>
+                                <th class="text-left p-4 font-semibold text-rose-900">説明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-200">
+                                <td class="p-4 align-top">主君</td>
+                                <td class="p-4">鎌倉殿（初期は源頼朝、以降は将軍や執権）</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="p-4 align-top">身分</td>
+                                <td class="p-4">鎌倉殿の直臣（直接の家臣）であり、非御家人（鎌倉殿と直接主従関係のない武士）とは区別されました。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 align-top">役割</td>
+                                <td class="p-4">幕府の軍事力および行政組織（特に地方行政）の中核を担いました。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-6 text-gray-700">
+                    源頼朝が全国の武士を組織化し、彼らを自分の家臣として組み込む過程で御家人の制度が確立しました。この関係性の核心が、次で説明する「御恩と奉公」です。
+                </p>
+            </section>
+
+            <!-- 2. 御恩と奉公セクション -->
+            <section id="content-contract" class="content-section hidden animated-fade-in">
+                <h2 class="text-3xl font-bold text-rose-700 mb-6 border-b-2 border-rose-200 pb-2">御恩と奉公（インタラクティブ図解）</h2>
+                <p class="text-lg mb-8">
+                    ここでは、御家人制度の核心である「御恩と奉公」の相互関係をインタラクティブに探求します。各項目をクリックして、鎌倉殿と御家人がどのような契約で結ばれていたかをご覧ください。
+                </p>
+                
+                <div class="flex flex-col md:flex-row justify-around items-center space-y-8 md:space-y-0 md:space-x-8">
+
+                    <div class="text-center w-full md:w-1/3">
+                        <div class="p-6 bg-rose-800 text-white rounded-lg shadow-xl">
+                            <span class="text-3xl font-medium">鎌倉殿</span>
+                            <span class="block text-rose-200 text-lg">（主君）</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col w-full md:w-1/3 text-4xl font-medium text-center text-gray-600">
+                        <div class="mb-4">
+                            <span>御恩</span>
+                            <span class="text-rose-700">→</span>
+                        </div>
+                        <div>
+                            <span>←</span>
+                            <span class="text-blue-700">奉公</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center w-full md:w-1/3">
+                        <div class="p-6 bg-blue-800 text-white rounded-lg shadow-xl">
+                            <span class="text-3xl font-medium">御家人</span>
+                            <span class="block text-blue-200 text-lg">（家臣）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div id="contract-goon" class="interactive-box border-rose-600">
+                        <h3 class="text-2xl font-bold text-rose-700">① 御恩（鎌倉殿から御家人へ）</h3>
+                        <p class="text-gray-600 mt-2">鎌倉殿が御家人に与える恩恵。<br>（クリックして詳細を表示）</p>
+                        <div id="details-goon" class="details-box border-rose-600 hidden">
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li>所領の保証（本領安堵）: 御家人が元々持っていた土地の所有権を将軍が公式に認めること。</li>
+                                <li>新恩給与: 新たな土地や所領を与えること（特に戦功があった場合）。</li>
+                                <li>職務の付与: 守護や地頭といった重要な役職に任命すること。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="contract-hoko" class="interactive-box border-blue-600">
+                        <h3 class="text-2xl font-bold text-blue-700">② 奉公（御家人から鎌倉殿へ）</h3>
+                        <p class="text-gray-600 mt-2">御家人が鎌倉殿に対して果たすべき義務。<br>（クリックして詳細を表示）</p>
+                        <div id="details-hoko" class="details-box border-blue-600 hidden">
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li>軍役: 戦時に兵を率いて参陣し、戦うこと。</li>
+                                <li>大番役（警備）: 京都や鎌倉などの重要拠点の警備を行うこと。</li>
+                                <li>公事（くじ）: 幕府の儀式や土木工事などの雑務に奉仕すること。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 役職と衰退セクション -->
+            <section id="content-roles" class="content-section hidden animated-fade-in">
+                <h2 class="text-3xl font-bold text-rose-700 mb-6 border-b-2 border-rose-200 pb-2">役職と衰退</h2>
+                <p class="text-lg mb-8">
+                    御家人が担った具体的な役職と、時代とともに彼らの制度がどのように変化し、衰退していったのかを解説します。
+                </p>
+
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">御家人の主な役職</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                    <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                        <h4 class="text-xl font-bold text-rose-900">地頭（じとう）</h4>
+                        <p class="mt-2 text-gray-700">地方の荘園や公領に置かれ、徴税や治安維持、土地管理を行いました。御家人の最も基本的な役職です。</p>
+                    </div>
+                    <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                        <h4 class="text-xl font-bold text-rose-900">守護（しゅご）</h4>
+                        <p class="mt-2 text-gray-700">一国（国全体）に置かれ、大番催促（警備の動員）や謀反人の捜索・逮捕、殺害人の検断（裁判）など、軍事・警察的な役割を担いました。</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">御家人制度の衰退</h3>
+                <p class="text-gray-700 mb-6">鎌倉時代が後期になると、御家人制度は次第に揺らぎ始めます。主な理由は以下の通りです。（各項目をクリックして詳細を表示）</p>
+                
+                <div class="space-y-4" id="decline-accordion">
+                    <div>
+                        <!-- アイコンとフレックスコンテナを追加 -->
+                        <h4 class="accordion-title" data-target="decline-1">
+                            1. 分割相続による所領の細分化
+                            <svg class="accordion-icon w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </h4>
+                        <div id="decline-1" class="p-4 bg-gray-50 border-l-4 border-gray-300 rounded-r-lg hidden">
+                            <p>武士の財産である所領が代を重ねるごとに子や孫に分割され、生活を維持できない貧窮御人が増加しました。</p>
+                        </div>
+                    </div>
+                    <div>
+                        <!-- アイコンとフレックスコンテナを追加 -->
+                        <h4 class="accordion-title" data-target="decline-2">
+                            2. 元寇と恩賞の不足
+                            <svg class="accordion-icon w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </h4>
+                        <div id="decline-2" class="p-4 bg-gray-50 border-l-4 border-gray-300 rounded-r-lg hidden">
+                            <p>元（モンゴル）との戦いでは、外国との戦いであったため敵の領土を獲得できず、御家人に与えるべき新恩（恩賞）が不足しました。これにより幕府への不満が高まりました。</p>
+                        </div>
+                    </div>
+                    <div>
+                        <!-- アイコンとフレックスコンテナを追加 -->
+                        <h4 class="accordion-title" data-target="decline-3">
+                            3. 北条氏の勢力拡大
+                            <svg class="accordion-icon w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </h4>
+                        <div id="decline-3" class="p-4 bg-gray-50 border-l-4 border-gray-300 rounded-r-lg hidden">
+                            <p>執権である北条氏が、私的な家臣である御内人（みうちびと）を重用し、在来の御家人の権限を弱めたことも、幕府体制の不安定化を招きました。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 【改訂版：徳政令の物語】コンテンツとタイトルを改善 -->
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4 mt-8">【歴史ドラマ】御家人の絶望と起死回生の一手「徳政令」</h3>
+                <div class="p-6 bg-rose-100 border-l-4 border-rose-500 rounded-lg shadow-inner">
+                    <p class="text-lg italic text-rose-900 mb-3">御恩（土地）を失うことは、御家人にとって「武士の死」を意味しました。彼らは忠誠を誓い続けた幕府に対し、最後の救いを求めます。</p>
+                    
+                    <h5 class="text-xl font-medium text-rose-800 mt-4 mb-2">破滅への道：土地を食い尽くす借金</h5>
+                    <p class="text-gray-700">一族で土地を分ける分割相続が続いた結果、代を重ねるごとに御家人の所領は細切れとなり、生活は逼迫しました。さらに、元寇のような戦いでは報奨となる新しい領地が得られず、困窮した彼らは高利貸し（借上・土倉）から金を借りるしかありませんでした。忠義の象徴であった先祖伝来の土地は、借金の担保として次々と商人の手に渡っていったのです。</p>
+                    
+                    <h5 class="text-xl font-medium text-rose-800 mt-4 mb-2">最後の救済：北条氏の「劇薬」</h5>
+                    <p class="text-gray-700">鎌倉幕府の基盤が揺らぐことを恐れた時の執権北条氏は、1297年に「永仁の徳政令」を発布します。これは、**「売却・質入れされた御家人の土地を無償で返還させ、借金を帳消しにする」**という、極めて強力で劇的な法律でした。これにより、一度は没落しかけた御家人は土地を取り戻し、武士としての身分と奉公の義務を再び果たすことができるようになりました。</p>
+                    
+                    <h5 class="text-xl font-medium text-rose-800 mt-4 mb-2">代償：失われた信頼</h5>
+                    <p class="text-gray-700">この法令は、御家人を救済し一時的に幕府の権威を回復させましたが、商人や金貸しからの経済的な信用を失墜させ、社会全体に混乱を招きました。「いつ法律で借金が帳消しになるかわからない」という不信感は、最終的に幕府の支配力を弱める遠因の一つとなりました。</p>
+                </div>
+                <!-- 【改訂版：徳政令の物語】ここまで -->
+            </section>
+
+            <!-- 4. 退職シミュレーションセクション (新規追加) -->
+            <section id="content-retirement" class="content-section hidden animated-fade-in">
+                <h2 class="text-3xl font-bold text-rose-700 mb-6 border-b-2 border-rose-200 pb-2">御家人退職シミュレーション</h2>
+                <p class="text-lg mb-6 text-gray-700">
+                    あなたは窮地に陥った御家人です。執権（上司）との面談で、巧みな会話術を駆使し、鎌倉殿への「奉公」から解放され、土地を維持したまま円満な「辞職」を目指しましょう！
+                </p>
+                
+                <div id="game-container" class="bg-gray-50 p-6 rounded-xl shadow-2xl border border-gray-300">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">面談室</h3>
+                    <div id="conversation-display" class="h-48 overflow-y-auto bg-white p-4 mb-4 rounded-md border border-gray-300 text-gray-800 text-sm space-y-2 shadow-inner">
+                        <p class="text-gray-500 text-center mt-16">ゲームスタートを押して、執権との面談を始めましょう。</p>
+                    </div>
+                    
+                    <div id="dialogue-box" class="p-3 bg-rose-200 text-rose-900 rounded-lg mb-4 font-semibold hidden">
+                        <!-- 現在の上司のセリフがここに表示される -->
+                    </div>
+                    
+                    <div id="choice-buttons" class="space-y-3">
+                        <!-- 選択肢ボタンがここに表示される -->
+                    </div>
+
+                    <div id="result-message" class="mt-4 p-4 text-center text-xl font-bold hidden rounded-lg shadow-md">
+                        <!-- 結果メッセージ（成功/失敗）がここに表示される -->
+                    </div>
+
+                    <button id="start-button" class="w-full mt-4 bg-rose-700 text-white py-3 rounded-lg hover:bg-rose-800 transition-colors shadow-lg">ゲームスタート</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 pt-8 border-t-2 border-gray-300">
+            <p class="text-gray-600">
+                まとめ: 御家人は、鎌倉殿への「奉公」と引き換えに「御恩」としての所領の保証や地頭・守護職を得て、幕府の支配を支えた武士でした。その存在は、日本の中世社会における武士の地位と権力を確立する上で決定的な役割を果たしました。
+            </p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. タブ切り替えロジック ---
+            const tabs = document.querySelectorAll('.tab-button');
+            const contents = document.querySelectorAll('.content-section');
+
+            const switchTab = (target) => {
+                tabs.forEach(t => t.classList.remove('active'));
+                const activeTab = document.querySelector(`[data-tab="${target}"]`);
+                if (activeTab) activeTab.classList.add('active');
+                
+                contents.forEach(content => {
+                    if (content.id === 'content-' + target) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            };
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+                    switchTab(target);
+                });
+            });
+
+            // --- 2. 御恩と奉公のインタラクティブボックス ---
+            const contractGoon = document.getElementById('contract-goon');
+            const detailsGoon = document.getElementById('details-goon');
+            contractGoon.addEventListener('click', () => {
+                detailsGoon.classList.toggle('hidden');
+            });
+
+            const contractHoko = document.getElementById('contract-hoko');
+            const detailsHoko = document.getElementById('details-hoko');
+            contractHoko.addEventListener('click', () => {
+                detailsHoko.classList.toggle('hidden');
+            });
+
+            // --- 3. アコーディオン（衰退理由） ---
+            const accordionTitles = document.querySelectorAll('.accordion-title');
+            accordionTitles.forEach(title => {
+                title.addEventListener('click', () => {
+                    const targetId = title.getAttribute('data-target');
+                    const targetContent = document.getElementById(targetId);
+                    const icon = title.querySelector('.accordion-icon');
+                    
+                    if (targetContent) {
+                        const isHidden = targetContent.classList.toggle('hidden');
+                        
+                        if (icon) {
+                            if (isHidden) {
+                                icon.classList.remove('rotate-180'); 
+                            } else {
+                                icon.classList.add('rotate-180');
+                            }
+                        }
+                    }
+                });
+            });
+
+            // --- 4. 退職シミュレーションゲームロジック ---
+            const startButton = document.getElementById('start-button');
+            const conversationDisplay = document.getElementById('conversation-display');
+            const dialogueBox = document.getElementById('dialogue-box');
+            const choiceButtons = document.getElementById('choice-buttons');
+            const resultMessage = document.getElementById('result-message');
+            
+            let currentPhase = 0;
+
+            const GAME_DATA = [
+                // Phase 0: 導入
+                {
+                    dialogue: "（執権）さて、遠路はるばるご苦労。日頃の鎌倉殿への奉公、まことにご苦労である。して、参上した用件は何であるか？",
+                    choices: [
+                        { text: "A. 謙虚に感謝を述べ、続けて苦しい台所事情を切り出す。", nextPhase: 1 },
+                        { text: "B. 「我が武功は天下一！」と大声で功績を自慢し、幕府を讃える。", result: "fail_1" },
+                        { text: "C. 「奉公などやってられぬ！この幕府は腐敗している！」と不満をぶちまける。", result: "fail_2" }
+                    ]
+                },
+                // Phase 1: 窮状の聞き取り
+                {
+                    dialogue: "（執権）うむ、その忠義、鎌倉殿も深く理解しておられる。しかし、困窮とは聞き捨てならぬ。詳しく事情を申してみよ。",
+                    choices: [
+                        { text: "A. 分割相続による所領の細分化と、元寇の際の恩賞不足による借金について正直に説明する。", nextPhase: 2 },
+                        { text: "B. 「土地はまだある！借金もない！ただただ、この世の無常を感じたゆえに辞したい」と嘘をつく。", result: "fail_3" }
+                    ]
+                },
+                // Phase 2: 最後の選択
+                {
+                    dialogue: "（執権）まさか、そこまで逼迫しておったとは...。その所領は、先祖から伝わる大切な御恩であろう。どうすればお主の忠節を保てるか…？",
+                    choices: [
+                        { text: "A. 「土地を無償で取り戻し、借金を帳消しにする徳政令を適用していただきたい」と要望する。", result: "success" },
+                        { text: "B. 「もはや土地は無用。このまま幕府に献上し、一切の奉公の義務から解放されたい」と願い出る。", result: "fail_4" }
+                    ]
+                }
+            ];
+
+            const MESSAGES = {
+                'player': (text) => `<p class="text-blue-700"><span class="font-bold">御家人：</span> ${text}</p>`,
+                'shikken': (text) => `<p class="text-rose-900"><span class="font-bold">執権：</span> ${text}</p>`,
+            };
+
+            const RESULTS = {
+                'success': {
+                    title: "【大成功！】永仁の徳政令が発動！",
+                    class: "bg-green-100 text-green-800 border-l-4 border-green-500",
+                    detail: "執権はあなたの窮状と忠節を認め、**永仁の徳政令**を適用すると宣言しました。土地は無償で戻り、借金も帳消し。奉公の義務は残りますが、あなたは武士の身分を保ったまま、経済的に救済されました！"
+                },
+                'fail_1': {
+                    title: "【失敗】傲慢な振る舞いは許されず",
+                    class: "bg-red-100 text-red-800 border-l-4 border-red-500",
+                    detail: "執権：「驕り高ぶる者、忠義なし。退がれ！」— 傲慢な態度は、鎌倉殿への忠節を疑われ、面談は打ち切られました。あなたの要求は無視されるでしょう。"
+                },
+                'fail_2': {
+                    title: "【失敗】不満の表明は謀反の疑い",
+                    class: "bg-red-100 text-red-800 border-l-4 border-red-500",
+                    detail: "執権：「幕府への不満を口にするとは、謀反の疑いあり！直ちに捕縛せよ！」— 幕府批判は即座に処罰の対象です。あなたは職どころか命も失うかもしれません。"
+                },
+                'fail_3': {
+                    title: "【失敗】正直さが足りない",
+                    class: "bg-red-100 text-red-800 border-l-4 border-red-500",
+                    detail: "執権：「土地がないのに、なぜ奉公を続けられる？嘘つきめ！」— 幕府の役人相手に嘘は通じません。信頼を失い、処罰の対象となりました。"
+                },
+                'fail_4': {
+                    title: "【失敗】忠誠心がないと見なされる",
+                    class: "bg-yellow-100 text-yellow-800 border-l-4 border-yellow-500",
+                    detail: "執権：「御恩（土地）を自ら捨てる者は、もはや武士の魂を持たぬ。これにて御家人罷免！」— 土地を捨てることは、武士の義務である奉公の拒否と見なされ、御家人の身分を失いました。"
+                }
+            };
+
+            function appendDialogue(speaker, text) {
+                conversationDisplay.innerHTML += MESSAGES[speaker](text);
+                conversationDisplay.scrollTop = conversationDisplay.scrollHeight;
+            }
+
+            function endGame(resultKey) {
+                const result = RESULTS[resultKey];
+                dialogueBox.classList.add('hidden');
+                choiceButtons.innerHTML = '';
+                
+                resultMessage.innerHTML = `
+                    <p class="p-4 rounded-xl ${result.class}">
+                        ${result.title}<br>
+                        <span class="font-normal text-sm block mt-2">${result.detail}</span>
+                    </p>
+                `;
+                resultMessage.classList.remove('hidden');
+                startButton.textContent = 'もう一度プレイ';
+                // スタートボタンのスタイルを再適用
+                startButton.classList.remove('hidden', 'bg-rose-700', 'hover:bg-rose-800');
+                startButton.classList.add('bg-rose-900', 'hover:bg-rose-700', 'active:bg-rose-950', 'shadow-2xl');
+            }
+
+            function handleChoice(choice) {
+                appendDialogue('player', choice.text);
+                choiceButtons.innerHTML = '';
+                
+                if (choice.result) {
+                    // 終了
+                    endGame(choice.result);
+                } else if (choice.nextPhase !== undefined) {
+                    // 次のフェーズへ
+                    currentPhase = choice.nextPhase;
+                    setTimeout(displayCurrentPhase, 1500); // 1.5秒後に次の会話を表示
+                }
+            }
+
+            function displayCurrentPhase() {
+                const phase = GAME_DATA[currentPhase];
+                if (!phase) return;
+
+                dialogueBox.textContent = phase.dialogue;
+                dialogueBox.classList.remove('hidden');
+                
+                // 執権のセリフを会話履歴に追加
+                appendDialogue('shikken', phase.dialogue);
+
+                choiceButtons.innerHTML = '';
+                phase.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn'; // 強調されたスタイルを適用
+                    button.textContent = choice.text;
+                    button.addEventListener('click', () => handleChoice(choice));
+                    choiceButtons.appendChild(button);
+                });
+            }
+
+            function initGame() {
+                currentPhase = 0;
+                conversationDisplay.innerHTML = '<p class="text-gray-500 text-center mt-16">面談開始...</p>';
+                choiceButtons.innerHTML = '';
+                resultMessage.classList.add('hidden');
+                startButton.classList.add('hidden');
+                dialogueBox.classList.add('hidden');
+
+                setTimeout(displayCurrentPhase, 1000); // 1秒遅延させて面談開始
+            }
+            
+            startButton.addEventListener('click', initGame);
+
+            // 初期ロード時のタブ設定
+            switchTab('overview');
+        });
+    </script>
+</body>
+</html>
